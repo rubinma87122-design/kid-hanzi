@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>快乐数数 - 儿童数学启蒙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Varela Round', 'Nunito', Arial, sans-serif;
+            background: linear-gradient(180deg, #FFE5EC 0%, #E8F5E9 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Game Container */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Star Background */
+        .star-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            color: #FFD700;
+            opacity: 0.3;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FFE66D 100%);
+            border-radius: 50px;
+            padding: 10px 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .score-icon {
+            font-size: 24px;
+        }
+
+        .score-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Items Display Area */
+        .items-area {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 40px;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 90vw;
+            z-index: 1;
+        }
+
+        /* Number Blocks Style */
+        .number-block {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15), 0 12px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            user-select: none;
+            position: relative;
+        }
+
+        .number-block:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15), 0 6px 10px rgba(0,0,0,0.1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        /* Number Block Colors - Numberblocks style */
+        .block-1 { background: linear-gradient(135deg, #FF6B6B 0%, #FF8787 100%); }
+        .block-2 { background: linear-gradient(135deg, #4ECDC4 0%, #7EDDD6 100%); }
+        .block-3 { background: linear-gradient(135deg, #45B7D1 0%, #6DC9DF 100%); }
+        .block-4 { background: linear-gradient(135deg, #96CEB4 0%, #B4DBC9 100%); }
+        .block-5 { background: linear-gradient(135deg, #FFEAA7 0%, #FFF0C7 100%); color: #333; }
+        .block-6 { background: linear-gradient(135deg, #DDA0DD 0%, #E8B8E8 100%); }
+        .block-7 { background: linear-gradient(135deg, #FFA07A 0%, #FFB89A 100%); }
+        .block-8 { background: linear-gradient(135deg, #98D8C8 0%, #B8E8D8 100%); color: #333; }
+        .block-9 { background: linear-gradient(135deg, #F7DC6F 0%, #FAE988 100%); color: #333; }
+        .block-10 { background: linear-gradient(135deg, #BB8FCE 0%, #D4A7E0 100%); }
+
+        /* Face on number blocks */
+        .block-face {
+            position: absolute;
+            bottom: 8px;
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .block-eye {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .block-smile {
+            position: absolute;
+            bottom: 10px;
+            width: 16px;
+            height: 8px;
+            border: 2px solid white;
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+        }
+
+        /* Cute Items */
+        .item {
+            font-size: 50px;
+            animation: bounceItem 2s infinite;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .item:active {
+            transform: scale(1.2);
+        }
+
+        @keyframes bounceItem {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Counter dot that appears when tapping */
+        .counter-dot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFED4A 100%);
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.5);
+            animation: dotPop 0.5s ease;
+            pointer-events: none;
+        }
+
+        @keyframes dotPop {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            50% { transform: scale(1.3) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* Options Area */
+        .options-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            z-index: 1;
+        }
+
+        .option-btn {
+            width: 90px;
+            height: 90px;
+            border-radius: 25px;
+            border: none;
+            font-size: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15), 0 10px 20px rgba(0,0,0,0.1);
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 rgba(0,0,0,0.15), 0 14px 25px rgba(0,0,0,0.15);
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 rgba(0,0,0,0.15), 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #52C41A 0%, #73D13D 100%);
+            animation: correctPop 0.6s ease;
+        }
+
+        @keyframes correctPop {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            50% { transform: scale(0.95); }
+            75% { transform: scale(1.05); }
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #FF4D4F 0%, #FF7875 100%);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* Celebration */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        .celebration.active {
+            display: block;
+        }
+
+        .confetti {
+            position: absolute;
+            animation: confettiFall 3s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        .star-burst {
+            position: absolute;
+            font-size: 40px;
+            animation: starBurst 1s ease-out forwards;
+        }
+
+        @keyframes starBurst {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: scale(2) rotate(360deg); opacity: 0; }
+        }
+
+        /* Correct Answer Animation */
+        .correct-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            z-index: 100;
+            animation: messagePop 1.5s ease forwards;
+            pointer-events: none;
+        }
+
+        @keyframes messagePop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            30% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* Start Screen */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #FFE5EC 0%, #E8F5E9 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            transition: opacity 0.5s ease;
+        }
+
+        .start-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .start-title {
+            font-size: 50px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 50%, #FFD93D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: none;
+        }
+
+        .start-characters {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .start-btn {
+            padding: 25px 60px;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+        }
+
+        .start-btn:active {
+            transform: translateY(-2px);
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Progress Dots */
+        .progress-dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+            transform: scale(1.3);
+        }
+
+        .progress-dot.completed {
+            background: #52C41A;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .items-area {
+                padding: 20px;
+                gap: 15px;
+            }
+
+            .item {
+                font-size: 40px;
+            }
+
+            .number-block {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+                border-radius: 15px;
+            }
+
+            .option-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 35px;
+                border-radius: 20px;
+            }
+
+            .start-title {
+                font-size: 36px;
+            }
+
+            .start-btn {
+                padding: 20px 50px;
+                font-size: 28px;
+            }
+
+            .score-display {
+                padding: 8px 20px;
+            }
+
+            .score-number {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .option-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+
+            .item {
+                font-size: 35px;
+            }
+
+            .number-block {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+        <div class="star-bg" id="starBg"></div>
+        <h1 class="start-title">🌟 快乐数数 🌟</h1>
+        <div class="start-characters">
+            <div class="number-block block-1">1</div>
+            <div class="number-block block-2">2</div>
+            <div class="number-block block-3">3</div>
+            <div class="number-block block-4">4</div>
+            <div class="number-block block-5">5</div>
+        </div>
+        <button class="start-btn" id="startBtn">🎮 开始游戏</button>
+    </div>
+
+    <!-- Main Game -->
+    <div class="game-container" id="gameContainer" style="display: none;">
+        <div class="star-bg" id="gameStarBg"></div>
+
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+
+        <div class="header">
+            <div class="score-display">
+                <span class="score-icon">⭐</span>
+                <span class="score-number" id="score">0</span>
+            </div>
+            <div class="progress-dots" id="progressDots"></div>
+        </div>
+
+        <div class="items-area" id="itemsArea"></div>
+
+        <div class="options-area" id="optionsArea"></div>
+
+        <div class="celebration" id="celebration"></div>
+    </div>
+
+    <script>
+        // Audio Context for Sound Effects
+        let audioContext;
+        let soundEnabled = true;
+        let backgroundMusicInterval;
+
+        // Cute items with emojis
+        const itemTypes = [
+            { emoji: '🍎', name: 'apple' },
+            { emoji: '🍊', name: 'orange' },
+            { emoji: '🍋', name: 'lemon' },
+            { emoji: '🍇', name: 'grape' },
+            { emoji: '🍓', name: 'strawberry' },
+            { emoji: '🥕', name: 'carrot' },
+            { emoji: '🌸', name: 'flower' },
+            { emoji: '🌟', name: 'star' },
+            { emoji: '🎈', name: 'balloon' },
+            { emoji: '🎁', name: 'gift' },
+            { emoji: '🦋', name: 'butterfly' },
+            { emoji: '🐸', name: 'frog' },
+            { emoji: '🐰', name: 'rabbit' },
+            { emoji: '🐥', name: 'chick' },
+            { emoji: '🦆', name: 'duck' },
+            { emoji: '🐝', name: 'bee' },
+            { emoji: '🌈', name: 'rainbow' },
+            { emoji: '🍄', name: 'mushroom' },
+            { emoji: '🌻', name: 'sunflower' },
+            { emoji: '🐞', name: 'ladybug' }
+        ];
+
+        // Game State
+        let score = 0;
+        let currentNumber = 0;
+        let correctAnswer = 0;
+        let currentItem = null;
+        let itemsArray = [];
+        let tappedCount = 0;
+        let canTapItems = true;
+        let questionNumber = 0;
+        const totalQuestions = 5;
+        let consecutiveCorrect = 0;
+
+        // DOM Elements
+        const startScreen = document.getElementById('startScreen');
+        const gameContainer = document.getElementById('gameContainer');
+        const startBtn = document.getElementById('startBtn');
+        const itemsArea = document.getElementById('itemsArea');
+        const optionsArea = document.getElementById('optionsArea');
+        const scoreDisplay = document.getElementById('score');
+        const celebration = document.getElementById('celebration');
+        const soundToggle = document.getElementById('soundToggle');
+        const progressDots = document.getElementById('progressDots');
+        const starBg = document.getElementById('starBg');
+        const gameStarBg = document.getElementById('gameStarBg');
+
+        // Initialize Audio Context
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Play Sound Effect
+        function playSound(type, frequency = 440, duration = 0.2) {
+            if (!soundEnabled || !audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.type = type === 'correct' ? 'sine' : 'triangle';
+
+            if (type === 'click') {
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } else if (type === 'count') {
+                oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else if (type === 'correct') {
+                // Happy ascending melody
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((note, i) => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(note, audioContext.currentTime + i * 0.1);
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.1 + 0.2);
+                    osc.start(audioContext.currentTime + i * 0.1);
+                    osc.stop(audioContext.currentTime + i * 0.1 + 0.2);
+                });
+            } else if (type === 'wrong') {
+                // Gentle descending tone
+                oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            } else if (type === 'celebration') {
+                // Celebratory fanfare
+                const melody = [523.25, 659.25, 783.99, 1046.50, 1046.50, 783.99, 659.25, 523.25];
+                melody.forEach((note, i) => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(note, audioContext.currentTime + i * 0.15);
+                    gain.gain.setValueAtTime(0.15, audioContext.currentTime + i * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.15 + 0.2);
+                    osc.start(audioContext.currentTime + i * 0.15);
+                    osc.stop(audioContext.currentTime + i * 0.15 + 0.2);
+                });
+            }
+        }
+
+        // Background Music (simple looping pattern)
+        function startBackgroundMusic() {
+            if (!soundEnabled || !audioContext) return;
+
+            const playBackgroundNote = () => {
+                if (!soundEnabled) return;
+                const notes = [261.63, 293.66, 329.63, 261.63, 329.63, 392.00, 261.63, 392.00];
+                const noteIndex = Math.floor(Date.now() / 800) % notes.length;
+
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(notes[noteIndex], audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.6);
+            };
+
+            backgroundMusicInterval = setInterval(playBackgroundNote, 600);
+        }
+
+        function stopBackgroundMusic() {
+            if (backgroundMusicInterval) {
+                clearInterval(backgroundMusicInterval);
+                backgroundMusicInterval = null;
+            }
+        }
+
+        // Create Star Background
+        function createStars(container) {
+            for (let i = 0; i < 20; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                star.textContent = '✦';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // Create Progress Dots
+        function createProgressDots() {
+            progressDots.innerHTML = '';
+            for (let i = 0; i < totalQuestions; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot' + (i === questionNumber ? ' active' : '');
+                dot.id = `dot-${i}`;
+                progressDots.appendChild(dot);
+            }
+        }
+
+        // Generate Random Number
+        function generateNumber() {
+            // Start with smaller numbers, gradually increase
+            const maxNumber = Math.min(5 + Math.floor(questionNumber / 2), 10);
+            return Math.floor(Math.random() * maxNumber) + 1;
+        }
+
+        // Generate Options
+        function generateOptions(correct) {
+            const options = [correct];
+            while (options.length < 4) {
+                const option = Math.floor(Math.random() * 10) + 1;
+                if (!options.includes(option)) {
+                    options.push(option);
+                }
+            }
+            // Shuffle options
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        // Create Number Block
+        function createNumberBlock(num) {
+            const block = document.createElement('div');
+            block.className = `number-block block-${num > 10 ? 1 : num}`;
+            block.textContent = num;
+
+            // Add cute face to blocks
+            const smile = document.createElement('div');
+            smile.className = 'block-smile';
+            block.appendChild(smile);
+
+            return block;
+        }
+
+        // Create Item Element
+        function createItem(emoji, index) {
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.textContent = emoji;
+            item.style.animationDelay = (index * 0.1) + 's';
+
+            item.addEventListener('click', (e) => {
+                if (!canTapItems) return;
+
+                tappedCount++;
+                const countFreq = 261.63 * Math.pow(2, tappedCount / 12);
+                playSound('count', countFreq);
+
+                // Create counter dot
+                const dot = document.createElement('div');
+                dot.className = 'counter-dot';
+                dot.textContent = tappedCount;
+                dot.style.left = e.clientX - 15 + 'px';
+                dot.style.top = e.clientY - 15 + 'px';
+                document.body.appendChild(dot);
+
+                // Remove dot after animation
+                setTimeout(() => dot.remove(), 2000);
+
+                // Vibrate on mobile
+                if (navigator.vibrate) {
+                    navigator.vibrate(20);
+                }
+            });
+
+            return item;
+        }
+
+        // Create Option Button
+        function createOptionButton(num) {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.style.background = `linear-gradient(135deg, var(--color-${num}) 0%, var(--color-${num}-light) 100%)`;
+
+            // Use number block style for options
+            const colors = {
+                1: ['#FF6B6B', '#FF8787'],
+                2: ['#4ECDC4', '#7EDDD6'],
+                3: ['#45B7D1', '#6DC9DF'],
+                4: ['#96CEB4', '#B4DBC9'],
+                5: ['#FFEAA7', '#FFF0C7'],
+                6: ['#DDA0DD', '#E8B8E8'],
+                7: ['#FFA07A', '#FFB89A'],
+                8: ['#98D8C8', '#B8E8D8'],
+                9: ['#F7DC6F', '#FAE988'],
+                10: ['#BB8FCE', '#D4A7E0']
+            };
+
+            const colorPair = colors[num] || colors[1];
+            btn.style.background = `linear-gradient(135deg, ${colorPair[0]} 0%, ${colorPair[1]} 100%)`;
+            btn.style.color = num >= 5 ? '#333' : 'white';
+            btn.textContent = num;
+
+            btn.addEventListener('click', () => handleAnswer(num, btn));
+
+            return btn;
+        }
+
+        // Handle Answer
+        function handleAnswer(num, btn) {
+            if (num === correctAnswer) {
+                // Correct!
+                playSound('correct');
+                btn.classList.add('correct');
+
+                score += 10 + consecutiveCorrect * 5;
+                scoreDisplay.textContent = score;
+                consecutiveCorrect++;
+
+                // Update progress
+                const currentDot = document.getElementById(`dot-${questionNumber}`);
+                if (currentDot) {
+                    currentDot.classList.add('completed');
+                    currentDot.classList.remove('active');
+                }
+
+                // Show celebration
+                showCelebration(num);
+                showCorrectMessage();
+
+                setTimeout(() => {
+                    questionNumber++;
+                    if (questionNumber >= totalQuestions) {
+                        showFinalCelebration();
+                    } else {
+                        nextQuestion();
+                    }
+                }, 2000);
+            } else {
+                // Wrong
+                playSound('wrong');
+                btn.classList.add('wrong');
+                consecutiveCorrect = 0;
+
+                setTimeout(() => btn.classList.remove('wrong'), 1000);
+            }
+        }
+
+        // Show Celebration
+        function showCelebration(num) {
+            celebration.innerHTML = '';
+
+            // Create confetti
+            const emojis = ['🎉', '⭐', '✨', '🌟', '💫', '🎊'];
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = emojis[i % emojis.length];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                celebration.appendChild(confetti);
+            }
+
+            // Create star bursts
+            for (let i = 0; i < 5; i++) {
+                const burst = document.createElement('div');
+                burst.className = 'star-burst';
+                burst.textContent = '⭐';
+                burst.style.left = 20 + Math.random() * 60 + '%';
+                burst.style.top = 20 + Math.random() * 60 + '%';
+                burst.style.animationDelay = i * 0.1 + 's';
+                celebration.appendChild(burst);
+            }
+
+            celebration.classList.add('active');
+            setTimeout(() => celebration.classList.remove('active'), 2000);
+        }
+
+        // Show Correct Message
+        function showCorrectMessage() {
+            const messages = ['太棒了！', '你真棒！', '真厉害！', '好聪明！', '做得好！'];
+            const message = document.createElement('div');
+            message.className = 'correct-message';
+            message.textContent = messages[Math.floor(Math.random() * messages.length)];
+            document.body.appendChild(message);
+            setTimeout(() => message.remove(), 2000);
+        }
+
+        // Show Final Celebration
+        function showFinalCelebration() {
+            playSound('celebration');
+
+            const finalMessage = document.createElement('div');
+            finalMessage.className = 'correct-message';
+            finalMessage.innerHTML = `🎉 太棒了！<br>得分：${score} 🎉`;
+            finalMessage.style.fontSize = '40px';
+            document.body.appendChild(finalMessage);
+
+            setTimeout(() => {
+                finalMessage.remove();
+                questionNumber = 0;
+                consecutiveCorrect = 0;
+                nextQuestion();
+            }, 3000);
+        }
+
+        // Next Question
+        function nextQuestion() {
+            canTapItems = true;
+            tappedCount = 0;
+
+            // Update progress dot
+            const nextDot = document.getElementById(`dot-${questionNumber}`);
+            if (nextDot) {
+                nextDot.classList.add('active');
+            }
+
+            // Generate new question
+            correctAnswer = generateNumber();
+            currentItem = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+
+            // Clear and populate items area
+            itemsArea.innerHTML = '';
+            itemsArray = [];
+
+            for (let i = 0; i < correctAnswer; i++) {
+                const item = createItem(currentItem.emoji, i);
+                itemsArea.appendChild(item);
+                itemsArray.push(item);
+            }
+
+            // Clear and populate options
+            optionsArea.innerHTML = '';
+            const options = generateOptions(correctAnswer);
+            options.forEach(num => {
+                const btn = createOptionButton(num);
+                optionsArea.appendChild(btn);
+            });
+        }
+
+        // Start Game
+        function startGame() {
+            initAudio();
+            startScreen.classList.add('hidden');
+            gameContainer.style.display = 'flex';
+            createStars(gameStarBg);
+            createProgressDots();
+            startBackgroundMusic();
+            nextQuestion();
+        }
+
+        // Toggle Sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+
+            if (soundEnabled) {
+                if (audioContext && audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                startBackgroundMusic();
+            } else {
+                stopBackgroundMusic();
+            }
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', startGame);
+        soundToggle.addEventListener('click', toggleSound);
+
+        // Resume audio context on user interaction (for mobile)
+        document.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        });
+
+        // Prevent double-tap zoom
+        document.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            e.target.click();
+        }, { passive: false });
+
+        // Initialize star background on start screen
+        createStars(starBg);
+    </script>
+</body>
+</html>

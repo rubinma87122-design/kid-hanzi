@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { hanziData } from './data/hanziData'
 import Card from './components/Card'
 import Game from './components/Game'
+import MathGame from './components/MathGame'
 import './App.css'
 
 function App() {
-  const [mode, setMode] = useState('home') // home | learn | game
+  const [mode, setMode] = useState('home') // home | learn | game | math
   const [currentIndex, setCurrentIndex] = useState(0)
 
   const handleNextCard = () => {
@@ -31,6 +32,22 @@ function App() {
         </header>
         <main className="app-main">
           <Card data={hanziData[currentIndex]} onNext={handleNextCard} />
+        </main>
+      </div>
+    )
+  }
+
+  if (mode === 'math') {
+    return (
+      <div className="app">
+        <header className="app-header">
+          <button className="back-btn" onClick={handleRestart}>
+            ← 返回
+          </button>
+          <h1 className="app-title">🔢 快乐算术</h1>
+        </header>
+        <main className="app-main">
+          <MathGame />
         </main>
       </div>
     )
@@ -72,6 +89,12 @@ function App() {
             <span className="mode-icon">🎮</span>
             <span className="mode-text">快乐游戏</span>
             <span className="mode-desc">答题闯关</span>
+          </button>
+
+          <button className="mode-btn math-btn" onClick={() => setMode('math')}>
+            <span className="mode-icon">🔢</span>
+            <span className="mode-text">快乐算术</span>
+            <span className="mode-desc">加减练习</span>
           </button>
         </div>
 

@@ -167,6 +167,14 @@ body {
   background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
 }
 
+.math-btn {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.math-btn:hover {
+  background: linear-gradient(135deg, #38f9d7 0%, #43e97b 100%);
+}
+
 .mode-icon {
   font-size: 60px;
 }
